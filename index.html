@@ -260,6 +260,7 @@ footer a{color:var(--ink)}
   data['Submitted at'] = new Date().toLocaleString();
 
   go.disabled = true; go.textContent = 'Sending…';
+  status.style.color = ''; status.textContent = 'Sending your story… this can take up to a minute, please keep this page open.';
   try {
    const res = await fetch('https://formsubmit.co/ajax/' + TO_EMAIL, {
     method: 'POST',
@@ -272,7 +273,8 @@ footer a{color:var(--ink)}
     })
    });
    const j = await res.json();
-   if (!(j.success === true || j.success === 'true')) throw new Error(j.message || 'Failed');
+   if (!(j.success === true || j.success === 'true')) { const er = new Error(j.message || 'Failed'); er.server = true; throw er; }
+   status.textContent = '';
    try { localStorage.removeItem(DRAFT); } catch (e) {}
    $('who').textContent = data['Full name'].split(' ')[0];
    f.style.display = 'none';
@@ -280,7 +282,7 @@ footer a{color:var(--ink)}
    window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
    status.style.color = 'var(--red2)';
-   status.textContent = 'Something went wrong. Please try again, or message us on Instagram.';
+   status.textContent = (err.server ? err.message + ' ' : '') + 'Something went wrong. Please try again, or message us on Instagram.';
   } finally {
    go.disabled = false; go.textContent = 'Submit my story';
   }
