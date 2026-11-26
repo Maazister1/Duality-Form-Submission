@@ -197,9 +197,9 @@ footer a{color:var(--ink)}
 
 <script>
 {
- /* Submissions are emailed via FormSubmit (formsubmit.co) to this address.
-    The first submission sends an activation email to this inbox; click "Activate Form" once. */
- const TO_EMAIL = "duality054@gmail.com";
+ /* Submissions are emailed via Web3Forms to duality054@gmail.com.
+    Get the access key at web3forms.com using that email, and paste it here. */
+ const ACCESS_KEY = "6c436ffc-67b1-4078-9ae4-a4af84527692";
 
  const f = document.getElementById('f');
  const $ = id => document.getElementById(id);
@@ -259,16 +259,21 @@ footer a{color:var(--ink)}
   if (!data['Display name']) data['Display name'] = data['Full name'];
   data['Submitted at'] = new Date().toLocaleString();
 
+  if (ACCESS_KEY.startsWith('YOUR_')) {
+   status.style.color = 'var(--red2)';
+   status.textContent = 'Preview mode: the form is not connected yet. Add the Web3Forms access key before sharing.';
+   return;
+  }
   go.disabled = true; go.textContent = 'Sending…';
-  status.style.color = ''; status.textContent = 'Sending your story… this can take up to a minute, please keep this page open.';
+  status.style.color = ''; status.textContent = 'Sending your story…';
   try {
-   const res = await fetch('https://formsubmit.co/ajax/' + TO_EMAIL, {
+   const res = await fetch('https://api.web3forms.com/submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-     _subject: 'New Subscriber Story: ' + data['Full name'] + ' (' + data.City + ')',
-     _template: 'table',
-     _captcha: 'false',
+     access_key: ACCESS_KEY,
+     subject: 'New Subscriber Story: ' + data['Full name'] + ' (' + data.City + ')',
+     from_name: 'Midnight with Duality Form',
      ...data
     })
    });
